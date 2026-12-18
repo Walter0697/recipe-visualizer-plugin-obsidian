@@ -1,1 +1,21 @@
-{"name":"recipe-visualizer-plugin-obsidian","version":"0.1.0","private":true,"type":"module","scripts":{"typecheck":"tsc --noEmit","test":"node --experimental-strip-types --test tests/*.test.ts","build":"npm run typecheck && node scripts/build.mjs"},"dependencies":{"@kumo-hq/recipe-visualizer":"0.1.15"},"devDependencies":{"@types/node":"^24.0.0","esbuild":"0.28.2","obsidian":"1.16.0","typescript":"~5.9.3"}}
+{
+  "name": "recipe-visualizer-plugin-obsidian",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "build": "npm run typecheck && node scripts/build.mjs"
+  },
+  "dependencies": {
+    "@kumo-hq/recipe-visualizer": "0.1.15"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "esbuild": "0.28.2",
+    "obsidian": "1.16.0",
+    "typescript": "~5.9.3"
+  },
+  "recipeVisualizerMinimumEngine": "0.1.17"
+}

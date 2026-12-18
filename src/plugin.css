@@ -6,3 +6,6 @@
 .rv-import-field { display:flex; flex-direction:column; gap:6px; margin:12px 0; }
 .rv-import-field textarea { width:100%; font-family:var(--font-monospace); resize:vertical; }
 .rv-import-error { color:var(--text-error); white-space:pre-wrap; }
+
+/* Match the host theme for portalled ingredient overlays without changing recipe colors. */
+.rv-obsidian-view { --surface:var(--background-primary); --text:var(--text-normal); --border:var(--background-modifier-border); }

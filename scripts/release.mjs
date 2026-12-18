@@ -9,12 +9,16 @@ const compare=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number
 const pkg=load('package.json'),manifest=load('manifest.json');
 const requested=process.env.ENGINE_VERSION||'';
 const current=pkg.dependencies[pkgName];
+// An adapter change can require a just-published engine; never release against an older cached registry result.
+const minimum=pkg.recipeVisualizerMinimumEngine??current;
+if(!safe(minimum))throw Error('Invalid minimum engine version');
 if(!safe(current)||!safe(pkg.version)||pkg.version!==manifest.version)throw Error('Invalid release manifest');
 if(requested&&!safe(requested))throw Error('Invalid engine version');
 let target=requested;
 if(!target) target=JSON.parse(run('npm',['view',pkgName,'version','--json','--registry=https://registry.npmjs.org']));
 if(!safe(target))throw Error('Registry did not return a stable version');
 if(compare(target,current)<0)target=current; // never downgrade on delayed dispatch
+if(compare(target,minimum)<0)target=minimum; // wait for the required engine to propagate
 const changed=target!==current;
 if(changed){
   // Registry publication can be eventually consistent.
