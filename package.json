@@ -17,5 +17,6 @@
     "obsidian": "1.16.0",
     "typescript": "~5.9.3"
   },
-  "recipeVisualizerMinimumEngine": "0.1.17"
+  "recipeVisualizerMinimumEngine": "0.1.18",
+  "license": "MIT"
 }

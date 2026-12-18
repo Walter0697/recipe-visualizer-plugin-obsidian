@@ -17,11 +17,12 @@ class ImportModal extends Modal {
       wrap.createSpan({text:label});
       const area=wrap.createEl('textarea',{attr:{rows:'7',spellcheck:'false'}});
       const input=wrap.createEl('input',{attr:{type:'file',accept:'.json,application/json'}});
-      input.addEventListener('change', async ()=>{
+      const readFile=async ()=>{
         const file=input.files?.[0];if(!file)return;
         if(file.size>1024*1024){new Notice('JSON exceeds 1 MB.');return;}
         try{area.value=await file.text();}catch(e){new Notice(message(e));}
-      });
+      };
+      input.addEventListener('change',()=>{void readFile();});
       return area;
     };
     const recipe=field('Recipe JSON'), display=field('Display JSON (optional)');
@@ -47,9 +48,10 @@ class RecipeBlock extends MarkdownRenderChild {
       this.dispose.push(mountRecipeView(view,controller));
       const actions=host.createDiv({cls:'rv-obsidian-actions'});
       const copy=actions.createEl('button',{text:'Copy recipe JSON'});
-      copy.onclick=async()=>{try{await navigator.clipboard.writeText(serializeDocument({...doc,display:controller.display}));copy.setText('Copied');}catch(e){new Notice(message(e));}};
+      const copyRecipe=async()=>{try{await navigator.clipboard.writeText(serializeDocument({...doc,display:controller.display}));copy.setText('Copied');}catch(e){new Notice(message(e));}};
+      copy.onclick=()=>{void copyRecipe();};
       const save=actions.createEl('button',{text:'Save display settings'});
-      save.onclick=async()=>{
+      const saveSettings=async()=>{
         save.disabled=true;
         try{
           const replacement=markdownBlock({...doc,display:controller.display});
@@ -71,6 +73,7 @@ class RecipeBlock extends MarkdownRenderChild {
           new Notice('Recipe display settings saved.');
         }catch(e){new Notice(message(e));}finally{save.disabled=false;}
       };
+      save.onclick=()=>{void saveSettings();};
     }catch(e){
       this.unloadView();
       host.empty();host.createEl('p',{text:'Recipe Visualizer: '+message(e),cls:'rv-import-error'});
