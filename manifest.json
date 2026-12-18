@@ -1,1 +1,10 @@
-{"id":"recipe-visualizer","name":"Recipe Visualizer","version":"0.1.0","minAppVersion":"1.8.10","description":"Render and edit interactive recipe diagrams, tables, and cooking timelines from JSON in your notes.","author":"Kumo HQ","authorUrl":"https://github.com/Kumo-HQ","isDesktopOnly":false}
+{
+  "id": "recipe-visualizer",
+  "name": "Recipe Visualizer",
+  "version": "0.1.1",
+  "minAppVersion": "1.8.10",
+  "description": "Render and edit interactive recipe diagrams, tables, and cooking timelines from JSON in your notes.",
+  "author": "Kumo HQ",
+  "authorUrl": "https://github.com/Kumo-HQ",
+  "isDesktopOnly": false
+}

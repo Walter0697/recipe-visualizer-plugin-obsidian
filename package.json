@@ -1,6 +1,6 @@
 {
   "name": "recipe-visualizer-plugin-obsidian",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,7 +9,7 @@
     "build": "npm run typecheck && node scripts/build.mjs"
   },
   "dependencies": {
-    "@kumo-hq/recipe-visualizer": "0.1.15"
+    "@kumo-hq/recipe-visualizer": "0.1.17"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
