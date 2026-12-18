@@ -1,0 +1,8 @@
+.rv-obsidian-block { min-width:0; max-width:100%; border:1px solid var(--background-modifier-border); border-radius:var(--radius-m); padding:12px; }
+.rv-obsidian-block h3 { margin:0 0 12px; }
+.rv-obsidian-controls,.rv-obsidian-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.rv-obsidian-view { min-width:0; max-width:100%; overflow:auto; margin:12px 0; }
+.rv-obsidian-actions { justify-content:flex-end; }
+.rv-import-field { display:flex; flex-direction:column; gap:6px; margin:12px 0; }
+.rv-import-field textarea { width:100%; font-family:var(--font-monospace); resize:vertical; }
+.rv-import-error { color:var(--text-error); white-space:pre-wrap; }

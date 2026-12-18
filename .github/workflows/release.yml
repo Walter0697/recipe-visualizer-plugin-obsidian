@@ -1,0 +1,90 @@
+name: Release Obsidian plugin
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'package*.json'
+      - 'manifest.json'
+      - 'versions.json'
+      - 'tsconfig.json'
+      - '.github/workflows/release.yml'
+  repository_dispatch:
+    types: [recipe-visualizer-published]
+  workflow_dispatch:
+    inputs:
+      engine_version:
+        description: Exact stable engine version (blank = latest)
+        required: false
+        type: string
+  schedule:
+    - cron: '17 7 * * *'
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+concurrency:
+  group: obsidian-publish
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Resolve engine and release version
+        id: prepare
+        env:
+          ENGINE_VERSION: ${{ github.event.client_payload.version || inputs.engine_version || '' }}
+        run: node scripts/release.mjs
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Validate release identity and commit
+        id: release
+        env:
+          VERSION: ${{ steps.prepare.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          if ! git diff --quiet -- package.json package-lock.json manifest.json versions.json; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add package.json package-lock.json manifest.json versions.json
+            git commit -m "Release plugin $VERSION"
+            git push origin HEAD:main
+          fi
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            echo 'publish=false' >> "$GITHUB_OUTPUT"
+          else
+            if git rev-parse -q --verify "refs/tags/$VERSION" >/dev/null; then
+              test "$(git rev-list -n1 "$VERSION")" = "$(git rev-parse HEAD)"
+            fi
+            echo 'publish=true' >> "$GITHUB_OUTPUT"
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/attest@v4
+        if: steps.release.outputs.publish == 'true'
+        with:
+          subject-path: |
+            main.js
+            manifest.json
+            styles.css
+      - name: Publish GitHub release
+        if: steps.release.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.prepare.outputs.version }}
+          ENGINE: ${{ steps.prepare.outputs.engine }}
+          SHA: ${{ steps.release.outputs.sha }}
+        run: |
+          gh release create "$VERSION" main.js manifest.json styles.css --target "$SHA" --title "$VERSION" --notes "Recipe Visualizer engine $ENGINE."
